@@ -1,1 +1,25 @@
-
+{
+  "id": "./",
+  "name": "Tokyo, with you.",
+  "short_name": "Tokyo",
+  "description": "知らない街を、ふたりの街に。東京百街紀行。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4EFE3",
+  "theme_color": "#15392F",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
