@@ -328,6 +328,8 @@ footer {
     </div>
 
     <div class="section-label">03 / PLAN YOUR DATE</div>
+    <div id="townGuide" style="margin:24px 0;padding:20px;border:1px solid #c9c0ae;border-radius:8px;"></div>
+
 
     <button id="research">AIで今日のデートプランを調べる</button>
 
@@ -373,9 +375,13 @@ footer {
   VERSION 1.0
 </footer>
 
+
+<script src="./towns.js"></script>
+
 <script>
 
 const towns = [
+
   "丸の内・大手町","日本橋","人形町・浜町","銀座","築地",
   "月島・勝どき","神田","神保町","秋葉原","御茶ノ水",
   "飯田橋","神楽坂","四ツ谷","市ケ谷","九段下",
@@ -572,8 +578,14 @@ spin.addEventListener("click", () => {
   requestAnimationFrame(animate);
 });
 
+
 function showResult() {
   const town = towns[selected];
+
+  if (typeof renderTownGuide === "function") {
+    renderTownGuide(town);
+  }
+
 
   status.textContent = "今日の行き先は、" + town + "。";
 
