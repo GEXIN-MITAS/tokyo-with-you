@@ -159,7 +159,48 @@ function renderTownGuide(town) {
 
   addTitle("02 / EXPLORE — 街を歩く");
 
-  guide.spots.forEach(spot => {
+  
+guide.spots.forEach((spot, index) => {
+  const card = document.createElement("article");
+
+  card.style.margin = "20px 0";
+  card.style.padding = "16px";
+  card.style.background = "#fffdf7";
+  card.style.border = "1px solid #d5ccba";
+  card.style.borderRadius = "8px";
+
+  const number = document.createElement("div");
+  number.className = "section-label";
+  number.textContent =
+    "PLACE / " + String(index + 1).padStart(2, "0");
+
+  card.appendChild(number);
+
+  const title = document.createElement("h3");
+  title.textContent = spot;
+  title.style.fontSize = "20px";
+  title.style.fontWeight = "normal";
+
+  card.appendChild(title);
+
+  if (typeof createPlacePhoto === "function") {
+    createPlacePhoto(spot, card);
+  }
+
+  const map = document.createElement("a");
+  map.className = "link-button secondary";
+  map.textContent = "地図・アクセスを見る";
+  map.href =
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent("東京都 " + spot);
+  map.target = "_blank";
+  map.rel = "noopener noreferrer";
+
+  card.appendChild(map);
+
+  container.appendChild(card);
+});
+
     addLink(
       spot + " — 地図",
       "https://www.google.com/maps/search/?api=1&query=" +
