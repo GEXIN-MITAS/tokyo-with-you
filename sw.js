@@ -1,12 +1,14 @@
-const CACHE_NAME = "tokyo-with-you-v1";
+const CACHE_NAME = "tokyo-with-you-v1.1";
 
 const ASSETS = [
   "./",
   "./index.html",
+  "./towns.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
 ];
+
 
 self.addEventListener("install", event => {
   event.waitUntil(
