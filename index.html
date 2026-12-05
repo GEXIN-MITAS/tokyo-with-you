@@ -1,1 +1,647 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#193c30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tokyo, with you.</title>
+
+<style>
+:root {
+  --green: #193c30;
+  --gold: #c4a36a;
+  --cream: #f5f0e5;
+  --red: #a65b45;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--green);
+  font-family: "Hiragino Mincho ProN", Georgia, serif;
+}
+header {
+  background: var(--green);
+  color: var(--cream);
+  text-align: center;
+  padding: 48px 20px 35px;
+}
+.eyebrow {
+  font-family: sans-serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--gold);
+}
+h1 {
+  font-size: clamp(34px, 10vw, 56px);
+  font-weight: normal;
+  margin: 18px 0;
+  font-style: italic;
+}
+.subtitle {
+  font-size: 13px;
+  letter-spacing: 2px;
+  line-height: 2;
+}
+main {
+  max-width: 500px;
+  margin: auto;
+  padding: 25px 20px;
+}
+.section-label {
+  font-family: sans-serif;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #84704d;
+  margin-bottom: 12px;
+}
+.stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+}
+.stats strong {
+  font-size: 26px;
+  font-weight: normal;
+}
+.progress {
+  height: 5px;
+  background: #ded7c9;
+  border-radius: 5px;
+  overflow: hidden;
+}
+#progressBar {
+  background: var(--green);
+  height: 100%;
+  width: 0;
+  transition: width .5s;
+}
+.wheel-area {
+  position: relative;
+  width: 100%;
+  max-width: 370px;
+  margin: 36px auto 24px;
+  aspect-ratio: 1;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 6px solid var(--gold);
+  box-shadow: 0 12px 30px #193c3030;
+}
+.pointer {
+  position: absolute;
+  z-index: 2;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 32px solid var(--red);
+  filter: drop-shadow(0 3px 2px #0003);
+}
+.hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--gold);
+  border: 3px solid var(--gold);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 2px;
+  pointer-events: none;
+}
+button, .link-button {
+  display: block;
+  width: 100%;
+  padding: 16px 12px;
+  border: 1px solid var(--green);
+  border-radius: 5px;
+  background: var(--green);
+  color: var(--cream);
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: 10px;
+  font-family: inherit;
+}
+button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+.secondary {
+  background: transparent;
+  color: var(--green);
+}
+#status {
+  text-align: center;
+  font-size: 14px;
+  min-height: 24px;
+  margin: 15px 0;
+}
+.ticket {
+  position: relative;
+  background: var(--green);
+  color: var(--cream);
+  padding: 25px;
+  border-radius: 10px;
+  margin: 28px 0;
+  box-shadow: 0 8px 20px #193c3020;
+}
+.ticket:before,
+.ticket:after {
+  content: "";
+  position: absolute;
+  top: 130px;
+  width: 20px;
+  height: 20px;
+  background: var(--cream);
+  border-radius: 50%;
+}
+.ticket:before { left: -10px; }
+.ticket:after { right: -10px; }
+.ticket h2 {
+  font-size: 30px;
+  margin: 16px 0 24px;
+  font-weight: normal;
+}
+.ticket-line {
+  border-top: 1px dashed var(--gold);
+  margin: 20px 0;
+}
+.ticket-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.ticket-info small {
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+#result {
+  display: none;
+}
+#result.show {
+  display: block;
+  animation: appear .7s ease;
+}
+@keyframes appear {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+details {
+  margin-top: 30px;
+  border-top: 1px solid #c9c0ae;
+  padding: 20px 0;
+}
+summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.town-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 20px;
+}
+.town {
+  padding: 10px 7px;
+  border: 1px solid #d5ccba;
+  font-size: 11px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.town.visited {
+  background: var(--green);
+  color: var(--cream);
+}
+.note {
+  font-size: 11px;
+  color: #817965;
+  line-height: 1.8;
+  text-align: center;
+}
+footer {
+  text-align: center;
+  padding: 30px 20px 50px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  line-height: 2;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="eyebrow">THE TOKYO DATE COLLECTION</div>
+  <h1>Tokyo, with you.</h1>
+  <div class="subtitle">
+    知らない街を、ふたりの街に。<br>
+    東京百街紀行
+  </div>
+</header>
+
+<main>
+
+  <div class="section-label">01 / OUR COLLECTION</div>
+
+  <div class="stats">
+    <span>ふたりの訪問記録</span>
+    <strong><span id="count">0</span> / 100</strong>
+  </div>
+
+  <div class="progress">
+    <div id="progressBar"></div>
+  </div>
+
+  <div class="wheel-area">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="800" height="800"></canvas>
+    <div class="hub">TOKYO<br>100</div>
+  </div>
+
+  <button id="spin">SPIN THE WHEEL — 旅先を決める</button>
+
+  <p id="status">次の冒険は、どの街へ。</p>
+
+  <section id="result">
+
+    <div class="section-label">02 / YOUR DESTINATION</div>
+
+    <div class="ticket">
+      <div class="eyebrow">PRIVATE TRAVEL TICKET</div>
+      <h2 id="destination"></h2>
+      <div class="ticket-line"></div>
+
+      <div class="ticket-info">
+        <div>
+          <small>FROM</small><br>
+          五反田
+        </div>
+        <div>
+          <small>PASSENGERS</small><br>
+          2名
+        </div>
+        <div>
+          <small>NO.</small><br>
+          <span id="ticketNo"></span>
+        </div>
+      </div>
+
+      <div class="ticket-line"></div>
+
+      <div class="ticket-info">
+        <div>
+          <small>DATE</small><br>
+          <span id="date"></span>
+        </div>
+        <div>
+          <small>DESTINATION</small><br>
+          TOKYO, JAPAN
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">03 / PLAN YOUR DATE</div>
+
+    <button id="research">AIで今日のデートプランを調べる</button>
+
+    <a id="route" class="link-button secondary"
+       target="_blank" rel="noopener">
+       五反田からの電車アクセス
+    </a>
+
+    <a id="photos" class="link-button secondary"
+       target="_blank" rel="noopener">
+       街の写真を見る
+    </a>
+
+    <button id="visit" class="secondary">
+      この街を訪問済みにする
+    </button>
+
+    <p class="note">
+      AI調査はChatGPTで行います。<br>
+      最新のイベントや飲食店情報を調べましょう。
+    </p>
+
+  </section>
+
+  <details>
+    <summary>東京100街コレクションを見る</summary>
+    <p class="note">
+      街をタップすると訪問済み・未訪問を切り替えられます。
+    </p>
+    <div class="town-list" id="townList"></div>
+  </details>
+
+  <p class="note">
+    すべての街の当選確率は1%。<br>
+    訪問済みの街も抽選対象に含まれます。
+  </p>
+
+</main>
+
+<footer>
+  TOKYO, WITH YOU.<br>
+  A LITTLE ADVENTURE FOR TWO.<br>
+  VERSION 1.0
+</footer>
+
+<script>
+
+const towns = [
+  "丸の内・大手町","日本橋","人形町・浜町","銀座","築地",
+  "月島・勝どき","神田","神保町","秋葉原","御茶ノ水",
+  "飯田橋","神楽坂","四ツ谷","市ケ谷","九段下",
+  "赤坂","六本木","麻布十番","広尾","白金台",
+  "虎ノ門","新橋・汐留","芝・大門","竹芝・浜松町","田町・三田",
+  "品川・高輪","天王洲アイル","北品川・新馬場","大井町","戸越銀座",
+  "武蔵小山","旗の台","大森","蒲田","池上",
+  "洗足池","目黒","中目黒","祐天寺","学芸大学",
+  "都立大学","自由が丘・奥沢","田園調布","多摩川","恵比寿",
+  "代官山","渋谷","原宿・表参道","代々木上原","代々木八幡",
+  "下北沢","三軒茶屋","松陰神社前","豪徳寺","経堂",
+  "下高井戸","桜新町","用賀","等々力・尾山台","二子玉川",
+  "新宿","西新宿","初台","中野","高円寺",
+  "阿佐ケ谷","荻窪","西荻窪","吉祥寺","三鷹",
+  "武蔵境","小金井","国分寺","国立","立川",
+  "府中","調布","深大寺","高尾","八王子",
+  "池袋","目白・雑司が谷","椎名町","江古田","石神井公園",
+  "赤羽","十条","王子","巣鴨","駒込",
+  "本郷・湯島","上野","谷中・根津・千駄木","浅草","蔵前",
+  "押上・向島","清澄白河・森下","門前仲町","北千住","柴又"
+];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const spin = document.getElementById("spin");
+const status = document.getElementById("status");
+
+const full = Math.PI * 2;
+const step = full / towns.length;
+
+let rotation = 0;
+let spinning = false;
+let selected = null;
+let visited = [];
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem("tokyoVisited") || "[]"
+  );
+  if (Array.isArray(saved)) {
+    visited = [...new Set(saved.filter(t => towns.includes(t)))];
+  }
+} catch (e) {
+  visited = [];
+}
+
+function drawWheel() {
+  ctx.clearRect(0, 0, 800, 800);
+  ctx.save();
+  ctx.translate(400, 400);
+  ctx.rotate(rotation);
+
+  const colors = [
+    "#193c30",
+    "#345b49",
+    "#b89a63",
+    "#e7dbc0"
+  ];
+
+  for (let i = 0; i < towns.length; i++) {
+    const angle = i * step - Math.PI / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 390, angle, angle + step);
+    ctx.closePath();
+    ctx.fillStyle = colors[i % 4];
+    ctx.fill();
+
+    ctx.strokeStyle = "#f5f0e550";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.rotate(angle + step / 2);
+    ctx.translate(351, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = i % 4 < 2 ? "#ffffff" : "#193c30";
+    ctx.font = "bold 16px Georgia";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(i + 1), 0, 0);
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 320, 0, full);
+  ctx.strokeStyle = "#c4a36a";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function updateVisited() {
+  try {
+    localStorage.setItem(
+      "tokyoVisited",
+      JSON.stringify(visited)
+    );
+  } catch (e) {
+    status.textContent = "訪問記録を端末に保存できませんでした。";
+  }
+
+  document.getElementById("count").textContent =
+    visited.length;
+
+  document.getElementById("progressBar").style.width =
+    visited.length / towns.length * 100 + "%";
+
+  const list = document.getElementById("townList");
+  list.innerHTML = "";
+
+  towns.forEach((town, i) => {
+    const item = document.createElement("div");
+
+    item.className = "town" +
+      (visited.includes(town) ? " visited" : "");
+
+    item.textContent =
+      (visited.includes(town) ? "✓ " : "") +
+      String(i + 1).padStart(2, "0") +
+      " " + town;
+
+    item.addEventListener("click", () => {
+      toggleVisit(town);
+    });
+
+    list.appendChild(item);
+  });
+
+  if (selected !== null) {
+    document.getElementById("visit").textContent =
+      visited.includes(towns[selected])
+        ? "✓ 訪問済み — 記録を解除する"
+        : "この街を訪問済みにする";
+  }
+}
+
+function toggleVisit(town) {
+  if (visited.includes(town)) {
+    visited = visited.filter(t => t !== town);
+  } else {
+    visited.push(town);
+  }
+  updateVisited();
+}
+
+spin.addEventListener("click", () => {
+  if (spinning) return;
+
+  spinning = true;
+  spin.disabled = true;
+  document.getElementById("result").classList.remove("show");
+
+  selected = Math.floor(Math.random() * towns.length);
+
+  const start = rotation;
+  const target = (
+    full - (selected + 0.5) * step
+  ) % full;
+
+  const normalized = ((start % full) + full) % full;
+  const distance = (target - normalized + full) % full;
+  const end = start + full * 6 + distance;
+
+  const duration = 5200;
+  const begin = performance.now();
+
+  function animate(now) {
+    const p = Math.min((now - begin) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 4);
+
+    rotation = start + (end - start) * ease;
+    drawWheel();
+
+    const current = Math.floor(
+      ((-rotation % full + full) % full) / step
+    ) % towns.length;
+
+    status.textContent = towns[current];
+
+    if (p < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      rotation = end % full;
+      drawWheel();
+      spinning = false;
+      spin.disabled = false;
+      showResult();
+    }
+  }
+
+  requestAnimationFrame(animate);
+});
+
+function showResult() {
+  const town = towns[selected];
+
+  status.textContent = "今日の行き先は、" + town + "。";
+
+  document.getElementById("destination").textContent =
+    town;
+
+  document.getElementById("ticketNo").textContent =
+    String(selected + 1).padStart(3, "0");
+
+  document.getElementById("date").textContent =
+    new Date().toLocaleDateString("ja-JP");
+
+  document.getElementById("route").href =
+    "https://www.google.com/maps/dir/?api=1" +
+    "&origin=" + encodeURIComponent("五反田駅") +
+    "&destination=" + encodeURIComponent("東京都 " + town) +
+    "&travelmode=transit";
+
+  document.getElementById("photos").href =
+    "https://www.google.com/search?tbm=isch&q=" +
+    encodeURIComponent("東京 " + town + " 街並み 観光");
+
+  document.getElementById("result").classList.add("show");
+
+  updateVisited();
+
+  document.getElementById("result").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+document.getElementById("visit").addEventListener(
+  "click", () => {
+    if (selected !== null) {
+      toggleVisit(towns[selected]);
+    }
+  }
+);
+
+document.getElementById("research").addEventListener(
+  "click", () => {
+
+    if (selected === null) return;
+
+    const town = towns[selected];
+
+    const prompt =
+      town + "が東京百街デートルーレットで当たりました。" +
+      "五反田駅から電車で出発します。" +
+      "街の歴史、特徴、実際の街の写真、観光スポット、" +
+      "電車アクセス、今日開催中の期間限定イベントを" +
+      "公式情報から検索してください。" +
+      "イベントの写真、期間、時間、料金、公式リンクを掲載してください。" +
+      "周辺の本日営業する食べログ3.50以上、" +
+      "税込2000円以内のランチを最大5店舗、" +
+      "個別リンク、料理写真、具体的なメニュー価格付きで紹介してください。" +
+      "ブロンコビリーが近くにあれば別枠で紹介してください。" +
+      "終了したイベントは除外してください。" +
+      "確認できない情報は断定せず、" +
+      "今から行ける現実的なデートプランを作ってください。";
+
+    window.location.href =
+      "https://chatgpt.com/?q=" +
+      encodeURIComponent(prompt);
+  }
+);
+
+drawWheel();
+updateVisited();
+
+</script>
+</body>
+</html>
+
