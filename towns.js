@@ -201,13 +201,6 @@ guide.spots.forEach((spot, index) => {
   container.appendChild(card);
 });
 
-    addLink(
-      spot + " — 地図",
-      "https://www.google.com/maps/search/?api=1&query=" +
-      encodeURIComponent("東京都 " + spot)
-    );
-  });
-
   addTitle("03 / LUNCH — ランチを探す");
 
   addLink(
